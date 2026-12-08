@@ -26,7 +26,7 @@ public sealed class PropLibrary
         _prototypes.Visible = false;
     }
 
-    public static string ModelPath(string file) => Path.Combine(AppContext.BaseDirectory, "Assets", "Models", file + ".glb");
+    public static string ModelPath(string file) => Path.Combine(AppPaths.Root, "Assets", "Models", file + ".glb");
 
     public Prototype? Get(string name)
     {

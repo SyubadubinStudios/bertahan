@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**Bertahan** is a third-person 3D zombie-survival game set in an Indonesian village (.NET 10 + Avalonia 12 + ThreeNet 0.6). The player picks a family member (bapak, ibu, kakak, ade, kake, nene) and fights zombies from Indonesian folklore (warga, tuyul, pocong, satpam, kuntilanak, genderuwo, dukun) with improvised weapons. The spec is `requirements.md.txt` (Indonesian). Hard requirements:
+**Bertahan** is a third-person 3D zombie-survival game set in an Indonesian village (.NET 10 + Avalonia 12 + ThreeNet 0.12; desktop and Android). The player picks a family member (bapak, ibu, kakak, ade, kake, nene) and fights zombies from Indonesian folklore (warga, tuyul, pocong, satpam, kuntilanak, genderuwo, dukun) with improvised weapons. The spec is `requirements.md.txt` (Indonesian). Hard requirements:
 - All 3D assets are made in Blender (via the Blender MCP server) from the reference art in `art/`.
 - Flow: opening story → menu over a living 3D village → New Game (name, default "Si Otong") → difficulty (Bayi / Pemberani / Mimpi Buruk) → character select → play.
 - All 10 levels are playable. Levels 5–10 ("Zona Terlarang") follow `art/level 5-10.png`, `art/boss-level-N.png` and `art/enemies-additional.png`. After running out of lives a level can be retried 3 times; after that the run restarts at level 1.
@@ -27,19 +27,22 @@ dotnet run --project tools/AudioGen
 # Rebuild 3D models into src/Bertahan/Assets/Models (headless; or exec the same scripts via Blender MCP)
 blender -b --python blender/build_all.py
 
+# Android: signed AAB (Google Play) + APK into dist/ (upload key from %USERPROFILE%\.bertahan\keystore.properties)
+powershell -ExecutionPolicy Bypass -File packaging/release-android.ps1
+
 # Release packages into dist/ (self-contained win-x64, linux-x64, osx-x64, osx-arm64)
 powershell -ExecutionPolicy Bypass -File packaging/release.ps1 [-Rids win-x64] [-Version 1.2.0]   # Windows
 packaging/release.sh [--rid linux-x64] [--version 1.2.0]                                          # Linux/macOS
 ```
 
-Releases: pushing a `v*` tag runs `.github/workflows/release.yml`, which builds on each OS (Inno Setup installer on Windows, ad-hoc-signed `.dmg` on macOS) and publishes a GitHub Release. The app version is `<Version>` in `Bertahan.csproj` (shown on the title screen). `packaging/` holds the Inno Setup script, the Linux `install.sh`/`.desktop`, the macOS `Info.plist` template and the app icon (`icons/make_icons.py` generates `.ico/.icns/.png` from `Assets/UI/zombie_warga.png`). Tarballs built on Windows get their exec bits from an mtree manifest in `release.ps1`; `release.sh` under Git Bash can't set them. `.gitattributes` keeps `*.sh`, `*.desktop` and `*.plist` LF.
+Releases: pushing a `v*` tag runs `.github/workflows/release.yml`, which builds on each OS (Inno Setup installer on Windows, ad-hoc-signed `.dmg` on macOS) and publishes a GitHub Release. The app version is `<BertahanVersion>` in `src/Bertahan/Version.props` (shown on the title screen; Android versionCode = major*10000+minor*100+patch, must grow on every Play upload), next to `<ThreeNetVersion>`. Play Store listing data, rating and Data safety answers are in `docs/playstore.md`; store graphics in `packaging/android/playstore/` (`make_store_assets.sh`). `packaging/` holds the Inno Setup script, the Linux `install.sh`/`.desktop`, the macOS `Info.plist` template and the app icon (`icons/make_icons.py` generates `.ico/.icns/.png` from `Assets/UI/zombie_warga.png`). Tarballs built on Windows get their exec bits from an mtree manifest in `release.ps1`; `release.sh` under Git Bash can't set them. `.gitattributes` keeps `*.sh`, `*.desktop` and `*.plist` LF.
 
-There are no tests. Verify changes by building and running screenshot mode. `--autoplay` drives a bot (`Game/Autopilot.cs`); `--warp` fast-forwards simulation before capture; `--wave N` jumps straight to wave N (use 4 to test a boss fight). Set `BERTAHAN_SETTINGS=<file>` so test runs don't touch the real `%APPDATA%/Bertahan/settings.json` (settings, Top Scores, saved run). `WGPU_BACKEND=dx12|vulkan` forces the GPU backend.
+There are no tests. Verify changes by building and running screenshot mode (`--render-scale 1.5` for 1920x1080, `BERTAHAN_TOUCH=1` shows the Android touch controls on desktop). `--autoplay` drives a bot (`Game/Autopilot.cs`); `--warp` fast-forwards simulation before capture; `--wave N` jumps straight to wave N (use 4 to test a boss fight). Set `BERTAHAN_SETTINGS=<file>` so test runs don't touch the real `%APPDATA%/Bertahan/settings.json` (settings, Top Scores, saved run). `WGPU_BACKEND=dx12|vulkan` forces the GPU backend.
 
 ## Architecture
 
-### Shell (`MainWindow.axaml.cs`)
-One window: a `ThreeNetView` at the bottom, the `Hud` control over it, and a `Viewbox` (1280x720 design size) that hosts a stack of `UI/Screen`s. `ShellMode` is Boot → Opening | Menu → Loading → Playing. It owns `GameSettings`, `AudioManager`, the current `Campaign` (run) and `GameSession`, plus input (`Core/InputMap`) and level-end handling (`LevelFinished`: records the Top Score, then `Campaign.LevelWon/LevelLost`). UI is built in C# (not XAML) on `UI/Kit` (colours, panels, text) and `UI/MenuButton`. Screens implement `IShell`-driven navigation (`Show/Replace/Back`) and pick the menu backdrop via `StageView`.
+### Shell (`GameView.axaml.cs`)
+`GameView` (a UserControl, hosted by `MainWindow` on desktop and as the single view on Android; the host is an `IGameHost` for fullscreen/quit) holds a `ThreeNetView` at the bottom, the `Hud` control over it, and a `Viewbox` (1280x720 design size) that hosts a stack of `UI/Screen`s. `ShellMode` is Boot → Opening | Menu → Loading → Playing. It owns `GameSettings`, `AudioManager`, the current `Campaign` (run) and `GameSession`, plus input (`Core/InputMap`) and level-end handling (`LevelFinished`: records the Top Score, then `Campaign.LevelWon/LevelLost`). UI is built in C# (not XAML) on `UI/Kit` (colours, panels, text) and `UI/MenuButton`. Screens implement `IShell`-driven navigation (`Show/Replace/Back`) and pick the menu backdrop via `StageView`.
 
 ### Scenes
 Each stage owns its own `Scene`: `OpeningStage` (scripted story shots), `MenuStage` (village tour and family line-up), and `GameSession` (a level). **Every scene change recreates the `ThreeNetView`** (`SetScene` → `NewView`), because ThreeNet's renderer caches GPU resources by handle and mixes up meshes and materials across scenes.
@@ -66,6 +69,9 @@ Each stage owns its own `Scene`: `OpeningStage` (scripted story shots), `MenuSta
 - `Node.Visible` has no getter; `Node.Light` is `Light?` (use `.Value with {}`); imported GLB materials can't be read back from nodes (so wind sways the model node, not vertices).
 - The view only starts rendering once it has a `Scene` (the shell sets an empty boot scene).
 - Shaders: `Scene.CreateShader(source, ShaderLanguage.Glsl, name)`.
+
+### Android (`src/Bertahan.Android`)
+Links all of `src/Bertahan` (code, `*.axaml`, `Assets/**` as AndroidAsset); only `Program.cs` is excluded. `MainApplication` unpacks the assets to internal storage (`AppPaths.Root`) before Avalonia starts and installs `AndroidAudio` (SoundPool/MediaPlayer) as `AudioManager.BackendFactory`: **never open ThreeNet's `AudioEngine` on Android**, its native core aborts the process. `AppPaths.Mobile` gates touch controls (`UI/TouchControls`), Vulkan, lower default quality and a 30 fps cap. Marshal methods are off (they broke `Application.OnCreate`); release builds are clean builds. Test on a device: write desktop-style args (e.g. a `--shot` run) to `/sdcard/Android/data/com.subadubinstudios.bertahan/files/args.txt`, launch, `adb pull` the PNG; logs are `adb logcat -s DOTNET`. Synthetic `adb input tap` does not reach Avalonia controls.
 
 ## Asset pipelines (generated — edit the generator, never the output)
 - `blender/`: `btk.py` is the shared toolkit (primitives rigidly bound to bones, armatures, the `Clip` keyframe DSL, `export_glb`, `preview`). The other scripts:

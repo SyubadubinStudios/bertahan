@@ -23,7 +23,13 @@ jobs:
             name: linux
           - os: macos-latest
             name: macos
+          - os: windows-latest
+            name: android
     runs-on: ${{ matrix.os }}
+    env:
+      # Android: signed with the upload key from the repository secrets
+      # BERTAHAN_KEYSTORE_BASE64 (base64 of the .jks) and BERTAHAN_KEYSTORE_PASSWORD; without them it is skipped
+      HAS_KEY: ${{ secrets.BERTAHAN_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -31,12 +37,18 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - uses: actions/setup-java@v4
+        if: matrix.name == 'android'
+        with:
+          distribution: microsoft
+          java-version: 21
+
       - name: Versi
         id: ver
         shell: bash
         run: |
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then v="${GITHUB_REF_NAME#v}"
-          else v="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Bertahan/Bertahan.csproj)"; fi
+          else v="$(sed -n 's:.*<BertahanVersion>\(.*\)</BertahanVersion>.*:\1:p' src/Bertahan/Version.props)"; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
 
       - name: Paket Windows (zip + installer Inno Setup)
@@ -57,12 +69,26 @@ jobs:
         if: matrix.name == 'macos'
         run: bash packaging/release.sh --version ${{ steps.ver.outputs.version }} --rid osx-arm64 --rid osx-x64
 
+      - name: Paket Android (aab untuk Google Play + apk)
+        if: matrix.name == 'android' && env.HAS_KEY == 'true'
+        shell: pwsh
+        env:
+          BERTAHAN_KEYSTORE_BASE64: ${{ secrets.BERTAHAN_KEYSTORE_BASE64 }}
+          BERTAHAN_KEYSTORE_PASSWORD: ${{ secrets.BERTAHAN_KEYSTORE_PASSWORD }}
+          BERTAHAN_KEY_ALIAS: bertahan-upload
+        run: |
+          dotnet workload install android
+          $env:BERTAHAN_KEYSTORE = Join-Path $env:RUNNER_TEMP "upload.jks"
+          [IO.File]::WriteAllBytes($env:BERTAHAN_KEYSTORE, [Convert]::FromBase64String($env:BERTAHAN_KEYSTORE_BASE64))
+          ./packaging/release-android.ps1 -Version ${{ steps.ver.outputs.version }}
+          Remove-Item $env:BERTAHAN_KEYSTORE
+
       - uses: actions/upload-artifact@v4
         with:
           name: bertahan-${{ matrix.name }}
           path: |
             dist/Bertahan-*
-          if-no-files-found: error
+          if-no-files-found: ${{ matrix.name == 'android' && 'warn' || 'error' }}
 
   release:
     needs: build
@@ -91,5 +117,6 @@ jobs:
             | Linux (x64) | `Bertahan-*-linux-x64.tar.gz`, lalu jalankan `./install.sh` |
             | macOS Apple Silicon (M1/M2/M3/M4) | `Bertahan-*-macos-arm64.dmg` |
             | macOS Intel | `Bertahan-*-macos-x64.dmg` |
+            | Android 8+ (Vulkan) | `Bertahan-*-android.apk` (pasang langsung); `.aab` untuk Google Play |
 
             Panduan pemasangan lengkap: [docs/instalasi.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/docs/instalasi.md)

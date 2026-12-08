@@ -33,7 +33,7 @@ public sealed class Combat
         public float Radius;
         public float Time;
         public Node? Light;
-        public SoundInstance? Sound;
+        public Bertahan.Core.ISound? Sound;
         public float Tick;
 
         /// <summary>Enemy fire: burns the player, not the zombies.</summary>

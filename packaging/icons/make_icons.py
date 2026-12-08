@@ -29,7 +29,9 @@ def tile():
 
 
 def head():
-    z = Image.open(os.path.join(UI, "zombie_warga.png")).convert("RGBA")
+    # the 1024 px render from blender/ui_renders.py icon_source() when present, else the UI icon
+    hi = os.path.join(HERE, "zombie_warga_1024.png")
+    z = Image.open(hi if os.path.exists(hi) else os.path.join(UI, "zombie_warga.png")).convert("RGBA")
     x0, y0, x1, y1 = z.getbbox()
     # the top third of the render is the head and hair
     h = int((y1 - y0) * 0.36)

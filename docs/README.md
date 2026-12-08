@@ -6,7 +6,9 @@ Selamat datang di dokumentasi **Bertahan**, game 3D survival zombi di perkampung
 
 | Dokumen | Isi |
 |---|---|
-| [Instalasi dan rilis](instalasi.md) | Unduh dan pasang di Windows, Linux, macOS; membuat paket rilis dan installer |
+| [Instalasi dan rilis](instalasi.md) | Unduh dan pasang di Windows, Linux, macOS, Android; membuat paket rilis dan installer |
+| [Rilis ke Google Play](playstore.md) | Membuat AAB bertanda tangan, data yang diisi di Play Console, aset grafis |
+| [Kebijakan privasi](kebijakan-privasi.md) | Data apa yang disimpan (hanya di perangkat) |
 | [Cara bermain](cara-bermain.md) | Tujuan, kontrol, keluarga pahlawan, senjata, zombi, level, tingkat kesulitan, skor, nyawa dan kesempatan ulang |
 | [Menu dan antarmuka](menu-dan-antarmuka.md) | Cerita pembuka, menu utama, alur New Game, peta, HUD, pause, hasil level, Top Skor, Pilihan, Tentang |
 | [Lingkungan dan atmosfer](lingkungan.md) | Skybox, awan bergerak, bayangan awan, kabut, hujan, petir, kunang-kunang, angin |
@@ -17,7 +19,7 @@ Selamat datang di dokumentasi **Bertahan**, game 3D survival zombi di perkampung
 ## Sekilas
 
 - **Genre:** survival aksi orang ketiga, bergaya lucu dan menarik
-- **Platform:** Windows, Linux, macOS (.NET 10, GPU DirectX 12, Vulkan, atau Metal)
+- **Platform:** Windows, Linux, macOS (.NET 10, GPU DirectX 12, Vulkan, atau Metal), Android 8+ dengan Vulkan 1.1
 - **Pemain:** 1
 - **Bahasa:** Indonesia
 - **Dibuat oleh:** Ariana Mischa Fadhila dari Subadubin Studios

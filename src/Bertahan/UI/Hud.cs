@@ -38,6 +38,9 @@ public sealed class Hud : Control
 
     public bool ShowFps { get; set; }
 
+    /// <summary>Touch controls are on screen: tutorial hints describe them instead of keys.</summary>
+    public bool Touch { get; set; }
+
     /// <summary>Hides banners and the crosshair (e.g. while a menu covers the game).</summary>
     public bool Quiet { get; set; }
 
@@ -428,6 +431,19 @@ public sealed class Hud : Control
         double alpha = Math.Clamp((14 - s.PlayTime) / 1.5, 0, 1);
         using (ctx.PushOpacity(alpha))
         {
+            if (Touch)
+            {
+                // the walk stick sits bottom left, so the hints go under the player panel
+                Paper(ctx, new Rect(14, 128, 340, 140), 16);
+                string[] tips = ["Kiri layar  jalan (dorong penuh: lari)", "Tombol merah  serang & bidik", "Geser kanan layar  putar kamera", "Ketuk senjata  ganti senjata", "GULING / MOLOTOV  menghindar / lempar"];
+                for (int i = 0; i < tips.Length; i++)
+                {
+                    Text(ctx, tips[i], 28, 138 + (i * 24), 15, Kit.Ink, Kit.Ink, outline: false, bold: true);
+                }
+
+                return;
+            }
+
             Paper(ctx, new Rect(14, H - 196, 270, 182), 16);
             string[] lines = ["WASD  bergerak", "Mouse  bidik", "Klik kiri  serang", "Spasi  berguling", "Shift  lari", "G / klik kanan  molotov", "1-9  ganti senjata", "Esc  istirahat"];
             for (int i = 0; i < lines.Length; i++)

@@ -9,7 +9,7 @@ dotnet build src/Bertahan/Bertahan.csproj
 dotnet run --project src/Bertahan
 ```
 
-Paket utama: `Avalonia` 12, `ThreeNet`, `ThreeNet.Avalonia`, dan `ThreeNet.Native` 0.6.0. Aset di `src/Bertahan/Assets/**` disalin ke folder output. Proyek ini tidak punya test project. Verifikasi dilakukan lewat **mode screenshot** dan **autoplay** di bawah.
+Paket utama: `Avalonia` 12, `ThreeNet`, `ThreeNet.Avalonia`, dan `ThreeNet.Native` (versinya di `src/Bertahan/Version.props`, saat ini 0.12.2). Aset di `src/Bertahan/Assets/**` disalin ke folder output. Proyek ini tidak punya test project. Verifikasi dilakukan lewat **mode screenshot** dan **autoplay** di bawah.
 
 ## Mode screenshot dan autoplay
 
@@ -34,6 +34,7 @@ Selain `out.png`, dibuat juga `out.png.txt` berisi ringkasan: gelombang, fase, s
 | `--autoplay` | Bot `Autopilot` yang bermain: mendekati zombi, menyerang, melempar molotov, memungut barang |
 | `--overlay pause\|result\|preview` | Buka pause, tampilkan layar hasil (bila level selesai dalam `--warp`), atau ambil gambar sinematik tanpa HUD |
 | `--quality 0-2` | Kualitas grafik (default 2 di mode ini) |
+| `--render-scale K` | Kalikan resolusi render 3D (mis. 1.5 → gambar 1920×1080 dari jendela 1280×720) |
 
 Contoh:
 
@@ -52,8 +53,35 @@ Variabel lingkungan:
 - `BERTAHAN_SETTINGS=<path>` memakai file pengaturan lain, sehingga pengaturan dan Top Skor asli tidak tersentuh.
 - `BERTAHAN_LOG=<path>` menulis log (backend, pembuatan renderer).
 - `WGPU_BACKEND=dx12|vulkan` memaksa backend GPU.
+- `BERTAHAN_TOUCH=1` menampilkan kontrol sentuh Android di desktop (untuk menguji tata letak dan membuat screenshot Play Store).
 
 Tekan **F12** saat bermain untuk menyimpan screenshot ke `Pictures/Bertahan`.
+
+## Android
+
+Proyek `src/Bertahan.Android` (net10.0-android, API 26–36, arm64 + x64) memakai ulang kode, XAML, dan aset `src/Bertahan` lewat *link*. Bagian khusus Android:
+
+- `MainApplication` menyalin aset dari APK ke penyimpanan internal (`AssetUnpacker`) sebelum Avalonia mulai, karena ThreeNet dan Avalonia membaca berkas lewat path.
+- `AndroidAudio` memutar suara dengan `SoundPool`/`MediaPlayer`. Mixer ThreeNet **tidak boleh** dibuka di Android: native core-nya abort ("android context was not initialized") dan prosesnya mati tanpa bisa ditangkap `try/catch`.
+- `GameView` dipakai desktop (di dalam `MainWindow`) maupun Android (single view). `UI/TouchControls` muncul saat bermain di perangkat sentuh.
+- Marshal methods .NET Android dimatikan: dengan itu `Application.OnCreate` kadang gagal terdaftar (`UnsatisfiedLinkError n_onCreate`). Skrip rilis selalu build bersih.
+
+```bash
+dotnet build src/Bertahan.Android -c Release -f net10.0-android   # atau packaging/release-android.ps1
+adb install -r src/Bertahan.Android/bin/Release/net10.0-android/com.subadubinstudios.bertahan-Signed.apk
+adb logcat -s DOTNET                                               # log game ("Bertahan: ...")
+```
+
+Build Debug memakai *fast deployment* dan hanya jalan lewat `dotnet build -t:Run`, bukan `adb install`. Mode screenshot juga ada di Android: tulis argumennya ke `args.txt` di folder eksternal aplikasi (dibaca sekali lalu dihapus), dan gambar ditulis ke path yang diberikan:
+
+```bash
+D=/sdcard/Android/data/com.subadubinstudios.bertahan/files
+adb shell "echo '--shot $D/lv1.png --scene level --level 1 --autoplay --warp 15 --quality 0' > $D/args.txt"
+adb shell monkey -p com.subadubinstudios.bertahan -c android.intent.category.LAUNCHER 1
+adb pull $D/lv1.png; adb shell cat $D/lv1.png.txt
+```
+
+Ketukan sintetis `adb shell input tap` tidak sampai ke kontrol Avalonia; uji sentuhan dengan jari di perangkat asli.
 
 ## Catatan teknis Three.Net
 

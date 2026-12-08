@@ -1,0 +1,7 @@
+<Project>
+  <!-- One place for the game version (title screen, installers, Android versionName/versionCode) and the ThreeNet version. -->
+  <PropertyGroup>
+    <BertahanVersion>1.1.0</BertahanVersion>
+    <ThreeNetVersion>0.12.2</ThreeNetVersion>
+  </PropertyGroup>
+</Project>

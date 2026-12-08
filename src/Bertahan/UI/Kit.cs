@@ -110,7 +110,7 @@ public static class Assets
             return bitmap;
         }
 
-        string path = Path.Combine(AppContext.BaseDirectory, "Assets", "UI", name + ".png");
+        string path = Path.Combine(AppPaths.Root, "Assets", "UI", name + ".png");
         try
         {
             bitmap = File.Exists(path) ? new Bitmap(path) : null;

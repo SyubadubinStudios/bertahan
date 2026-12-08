@@ -30,7 +30,7 @@ public sealed class GameSettings
     public float SfxVolume { get; set; } = 0.9f;
 
     /// <summary>0 = rendah, 1 = sedang, 2 = tinggi.</summary>
-    public int Quality { get; set; } = 1;
+    public int Quality { get; set; } = AppPaths.Mobile ? 0 : 1;
 
     public bool Fullscreen { get; set; }
 

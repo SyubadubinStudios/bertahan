@@ -29,7 +29,7 @@ $Stage = Join-Path $Dist "stage"
 $Work = Join-Path $Dist "pkg"
 
 if (-not $Version) {
-    $Version = ([xml](Get-Content $Project)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+    $Version = ([xml](Get-Content (Join-Path (Split-Path $Project) "Version.props"))).Project.PropertyGroup.BertahanVersion
 }
 Write-Host "== Bertahan $Version : $($Rids -join ', ')"
 New-Item -ItemType Directory -Force $Dist | Out-Null

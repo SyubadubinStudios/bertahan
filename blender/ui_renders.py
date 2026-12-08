@@ -213,3 +213,19 @@ def extra_zombie_icons():
         _render(path)
         out.append(path)
     return out
+
+
+def icon_source():
+    """The zombie warga icon at 1024 px (same framing as zombie_icons) for the app and store icons
+    in packaging/icons; make_icons.py prefers it over the 256 px UI render."""
+    T.clear_scene()
+    T.reset_materials()
+    _setup((1024, 1024))
+    s = Z.specs()["warga"]
+    Z.resolve("warga", s)
+    C.build_human("warga", s)
+    _camera((0, 0, s.height * 0.5), (0.8, -s.height * 2.1 - 0.6, 0.3), lens=50)
+    _lights()
+    path = os.path.join(T.PROJECT, "packaging", "icons", "zombie_warga_1024.png")
+    _render(path)
+    return path

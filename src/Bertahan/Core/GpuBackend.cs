@@ -19,6 +19,13 @@ public static class GpuBackend
     public static void Select(GameSettings settings)
     {
         string choice = settings.Backend;
+        if (AppPaths.Mobile)
+        {
+            // no DX12 there: wgpu picks Vulkan (or GLES on old phones) by itself
+            Active = "vulkan";
+            return;
+        }
+
         if (Environment.GetEnvironmentVariable("WGPU_BACKEND") is { Length: > 0 } forced)
         {
             Active = forced;

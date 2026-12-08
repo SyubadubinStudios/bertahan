@@ -430,3 +430,8 @@ FodyWeavers.xsd
 
 # Release packages (packaging/release.*)
 dist/
+
+# Android signing keys: never commit (see packaging/release-android.ps1)
+*.jks
+*.keystore
+keystore.properties

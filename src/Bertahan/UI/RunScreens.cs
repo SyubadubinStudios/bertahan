@@ -102,14 +102,14 @@ public sealed class LoadingScreen : Screen
 {
     private static readonly string[] Tips =
     [
-        "Tekan SPASI untuk berguling menghindar. Kamu kebal sesaat saat berguling!",
-        "Bom molotov (G atau klik kanan) membakar gerombolan zombi sekaligus.",
+        "Berguling (SPASI atau tombol GULING) membuatmu kebal sesaat!",
+        "Bom molotov (G, klik kanan, atau tombol MOLOTOV) membakar gerombolan zombi sekaligus.",
         "Kombo 5 pukulan beruntun melipatgandakan skormu.",
         "Pocong hanya bergerak saat melompat. Pukul saat ia mendarat!",
         "Jeritan Kuntilanak membuatmu lambat. Jaga jarak darinya!",
         "Genderuwo suka menyeruduk. Menghindar ke samping, lalu balas!",
         "Wajan membuat zombi pusing. Bambu runcing menembus barisan.",
-        "Senjata baru tergeletak di peta. Tekan angka 1-9 untuk berganti senjata.",
+        "Senjata baru tergeletak di peta. Tekan angka 1-9 atau ketuk slotnya untuk berganti senjata.",
         "Air sawah memperlambat semua orang, kecuali pocong dan kuntilanak.",
         "Jembatan bambu adalah satu-satunya jalan menyeberangi sungai. Jangan sampai terkepung!",
         "Siluman Harimau suka menerkam dari jauh. Berguling ke samping saat ia merunduk!",

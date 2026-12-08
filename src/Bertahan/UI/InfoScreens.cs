@@ -278,13 +278,27 @@ public sealed class ControlsScreen : Screen
         ("F12", "Simpan screenshot"),
     ];
 
+    /// <summary>The on-screen controls on phones and tablets (see <see cref="TouchControls"/>).</summary>
+    public static readonly (string Key, string Action)[] TouchKeys =
+    [
+        ("Kiri layar", "Bergerak (dorong penuh: lari)"),
+        ("SERANG", "Tahan: serang, geser: bidik"),
+        ("Bidikan otomatis", "Menyerang zombi terdekat"),
+        ("MOLOTOV", "Lempar bom molotov"),
+        ("GULING", "Berguling menghindar"),
+        ("ISI", "Isi ulang senapan"),
+        ("Ketuk slot senjata", "Ganti senjata"),
+        ("Geser kanan layar", "Putar kamera"),
+        ("Tombol II / Kembali", "Istirahat (pause)"),
+    ];
+
     public ControlsScreen(IShell shell) : base(shell)
     {
         Children.Add(Backdrop(130));
         StackPanel col = Column(6);
-        col.Children.Add(Kit.Title("DAFTAR TOMBOL", 40));
+        col.Children.Add(Kit.Title(AppPaths.Touch ? "KONTROL SENTUH" : "DAFTAR TOMBOL", 40));
         Grid table = new() { ColumnDefinitions = new ColumnDefinitions("240,*") };
-        foreach ((string key, string action) in Keys)
+        foreach ((string key, string action) in AppPaths.Touch ? TouchKeys : Keys)
         {
             int r = table.RowDefinitions.Count;
             table.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
@@ -358,7 +372,7 @@ public sealed class AboutScreen : Screen
         _canvas = new Canvas { ClipToBounds = true };
         _canvas.Children.Add(_roll);
         Children.Add(_canvas);
-        TextBlock hint = Kit.Text("Esc: kembali  -  Atas/Bawah: cepat/lambat", 13, Kit.White, FontWeight.Bold);
+        TextBlock hint = Kit.Text(AppPaths.Touch ? "Kembali: tutup" : "Esc: kembali  -  Atas/Bawah: cepat/lambat", 13, Kit.White, FontWeight.Bold);
         hint.HorizontalAlignment = HorizontalAlignment.Right;
         hint.VerticalAlignment = VerticalAlignment.Bottom;
         hint.Margin = new Thickness(0, 0, 24, 90);

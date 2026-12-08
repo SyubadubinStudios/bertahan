@@ -46,7 +46,7 @@
 
 ## Unduh dan pasang
 
-Paket siap pakai untuk **Windows** (installer dan zip), **Linux** (tar.gz dengan `install.sh`), dan **macOS** (dmg untuk Apple Silicon dan Intel) ada di halaman [Releases](https://github.com/SyubadubinStudios/bertahan/releases). Tidak perlu memasang .NET. Panduan lengkap, termasuk cara membuat rilis sendiri, ada di [docs/instalasi.md](docs/instalasi.md).
+Paket siap pakai untuk **Windows** (installer dan zip), **Linux** (tar.gz dengan `install.sh`), **macOS** (dmg untuk Apple Silicon dan Intel), dan **Android** (APK; perangkat dengan Vulkan) ada di halaman [Releases](https://github.com/SyubadubinStudios/bertahan/releases). Tidak perlu memasang .NET. Panduan lengkap, termasuk cara membuat rilis sendiri, ada di [docs/instalasi.md](docs/instalasi.md).
 
 ## Menjalankan dari kode sumber
 
@@ -79,11 +79,14 @@ Saat pertama kali dijalankan, cerita pembuka akan diputar otomatis. Cerita ini b
 | F11 | Layar penuh |
 | F12 | Simpan screenshot ke `Pictures/Bertahan` |
 
+Di **Android**, kontrol sentuh muncul saat bermain: sisi kiri layar untuk bergerak (dorong penuh untuk lari), tombol **SERANG** (tahan; geser untuk membidik, tanpa digeser membidik zombi terdekat), **GULING**, **MOLOTOV**, **ISI** (senapan), ketuk slot senjata untuk berganti, geser sisi kanan untuk memutar kamera, dan tombol **II** atau Kembali untuk jeda.
+
 ## Dokumentasi
 
 Dokumentasi lengkap ada di folder [`docs/`](docs/README.md):
 
-- [Instalasi dan rilis](docs/instalasi.md): unduh, pasang di Windows/Linux/macOS, membuat paket rilis
+- [Instalasi dan rilis](docs/instalasi.md): unduh, pasang di Windows/Linux/macOS/Android, membuat paket rilis
+- [Rilis ke Google Play](docs/playstore.md): paket AAB, data store listing, rating konten, Data safety
 - [Cara bermain](docs/cara-bermain.md): karakter, senjata, zombi, level, skor, nyawa
 - [Menu dan antarmuka](docs/menu-dan-antarmuka.md): semua layar beserta screenshot
 - [Lingkungan dan atmosfer](docs/lingkungan.md): langit, awan, kabut, hujan, angin
@@ -103,7 +106,8 @@ Dokumentasi lengkap ada di folder [`docs/`](docs/README.md):
 ```
 art/                 Gambar referensi (konsep gameplay, level, karakter, bos)
 blender/             Skrip Python Blender: model, rig, animasi, render ikon UI
-src/Bertahan/        Game (.NET 10 + Avalonia + Three.Net)
+src/Bertahan/        Game (.NET 10 + Avalonia + Three.Net), juga aplikasi desktop
+src/Bertahan.Android/ Aplikasi Android (memakai kode dan aset src/Bertahan)
   Core/              Pengaturan, audio, input, grafik, screenshot
   Game/              Logika game: sesi level, pemain, zombi, gelombang, atmosfer, desa menu
   UI/                Layar menu, HUD, tema

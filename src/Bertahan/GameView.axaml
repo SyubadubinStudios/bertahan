@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Bertahan.GameView"
+             Background="Black">
+  <Grid x:Name="Root" Background="Black">
+    <ContentControl x:Name="HudHost" IsHitTestVisible="False" />
+    <ContentControl x:Name="TouchHost" />
+    <Viewbox x:Name="ScreenBox" Stretch="Uniform">
+      <Panel x:Name="ScreenHost" Width="1280" Height="720" />
+    </Viewbox>
+  </Grid>
+</UserControl>

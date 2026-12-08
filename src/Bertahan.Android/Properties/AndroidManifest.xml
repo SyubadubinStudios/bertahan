@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
+  <!-- the renderer is wgpu on Vulkan: only offer the game to phones that have Vulkan 1.1 -->
+  <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" android:required="true" />
+  <uses-feature android:name="android.hardware.vulkan.level" android:version="0" android:required="true" />
+  <uses-feature android:name="android.hardware.touchscreen" android:required="true" />
+  <uses-feature android:name="android.hardware.screen.landscape" android:required="true" />
+  <application android:appCategory="game" android:isGame="true" android:hardwareAccelerated="true" android:extractNativeLibs="false" />
+</manifest>

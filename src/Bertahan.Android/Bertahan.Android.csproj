@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Android head of the game. The code, XAML and assets are shared with src/Bertahan
+    (linked, not copied); this project adds the activity, the asset unpacker and the
+    Play Store packaging. Version comes from src/Bertahan/Bertahan.csproj.
+
+      dotnet build src/Bertahan.Android -c Debug                      (APK for adb install)
+      powershell -File packaging/release-android.ps1                  (signed AAB + APK into dist/)
+  -->
+
+  <Import Project="..\Bertahan\Version.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <TargetPlatformVersion>36</TargetPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>preview</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Bertahan</RootNamespace>
+    <AssemblyName>Bertahan</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+
+    <ApplicationId>com.subadubinstudios.bertahan</ApplicationId>
+    <ApplicationTitle>Bertahan!</ApplicationTitle>
+    <ApplicationDisplayVersion>$(BertahanVersion)</ApplicationDisplayVersion>
+    <!-- 1.2.3 -> 10203; must grow with every Play upload -->
+    <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse($(BertahanVersion)).Major), 10000)), $([MSBuild]::Multiply($([System.Version]::Parse($(BertahanVersion)).Minor), 100)))), $([System.Version]::Parse($(BertahanVersion)).Build)))</ApplicationVersion>
+    <Version>$(BertahanVersion)</Version>
+
+    <!-- ThreeNet ships its native core for these two only (64-bit, as Play requires) -->
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- marshal methods broke Application.OnCreate registration (UnsatisfiedLinkError n_onCreate) -->
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AndroidPackageFormats>aab;apk</AndroidPackageFormats>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Android" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.2" />
+    <PackageReference Include="ThreeNet" Version="$(ThreeNetVersion)" />
+    <PackageReference Include="ThreeNet.Avalonia" Version="$(ThreeNetVersion)" />
+    <PackageReference Include="ThreeNet.Native" Version="$(ThreeNetVersion)" />
+  </ItemGroup>
+
+  <!-- shared game code and XAML; it is written against Avalonia, so drop the Android implicit usings that clash -->
+  <ItemGroup>
+    <Using Remove="Android.App" />
+    <Using Remove="Android.Widget" />
+    <Using Remove="Android.OS.Bundle" />
+    <Compile Include="..\Bertahan\**\*.cs" Exclude="..\Bertahan\obj\**;..\Bertahan\bin\**;..\Bertahan\Program.cs" LinkBase="Shared" />
+    <AvaloniaXaml Include="..\Bertahan\*.axaml" LinkBase="Shared" />
+  </ItemGroup>
+
+  <!-- game assets go into the APK's assets/ and are unpacked to files/ on first start -->
+  <ItemGroup>
+    <AndroidAsset Include="..\Bertahan\Assets\**\*" Link="Assets\Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

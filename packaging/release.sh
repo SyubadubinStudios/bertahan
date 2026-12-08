@@ -28,7 +28,7 @@ while (( $# )); do
         *) echo "Argumen tidak dikenal: $1" >&2; exit 1 ;;
     esac
 done
-[[ -n "$VERSION" ]] || VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$PROJECT")"
+[[ -n "$VERSION" ]] || VERSION="$(sed -n 's:.*<BertahanVersion>\(.*\)</BertahanVersion>.*:\1:p' "$(dirname "$PROJECT")/Version.props")"
 (( ${#RIDS[@]} )) || RIDS=(win-x64 linux-x64 osx-x64 osx-arm64)
 
 echo "== Bertahan $VERSION: ${RIDS[*]}"

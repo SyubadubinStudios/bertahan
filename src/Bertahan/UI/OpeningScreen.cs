@@ -59,7 +59,7 @@ public sealed class OpeningScreen : Screen
         Children.Add(_flash);
         _fade = new Border { Background = Brushes.Black, Opacity = 1, IsHitTestVisible = false };
         Children.Add(_fade);
-        _press = Kit.Text("Enter / Esc / klik: lewati", 14, Kit.White, FontWeight.Bold);
+        _press = Kit.Text(SkipHint, 14, Kit.White, FontWeight.Bold);
         _press.HorizontalAlignment = HorizontalAlignment.Right;
         _press.VerticalAlignment = VerticalAlignment.Bottom;
         _press.Margin = new Thickness(0, 0, 24, 26);
@@ -70,6 +70,8 @@ public sealed class OpeningScreen : Screen
             _done();
         };
     }
+
+    private static string SkipHint => AppPaths.Touch ? "Ketuk: lewati" : "Enter / Esc / klik: lewati";
 
     public override MenuView? StageView => null;
 
@@ -107,7 +109,7 @@ public sealed class OpeningScreen : Screen
             double back = 1 + (2.7 * u * u * u) + (1.7 * u * u);
             double s = (0.3 + (0.7 * back)) * (1.0 + (Math.Sin(t * 2.2) * 0.02));
             _logo.RenderTransform = new ScaleTransform(s, s);
-            _press.Text = t > 1.2f ? "Tekan tombol apa saja untuk mulai" : "Enter / Esc / klik: lewati";
+            _press.Text = t > 1.2f ? (AppPaths.Touch ? "Ketuk layar untuk mulai" : "Tekan tombol apa saja untuk mulai") : SkipHint;
         }
     }
 }
