@@ -83,6 +83,8 @@ adb pull $D/lv1.png; adb shell cat $D/lv1.png.txt
 
 Ketukan sintetis `adb shell input tap` tidak sampai ke kontrol Avalonia; uji sentuhan dengan jari di perangkat asli.
 
+Profil kinerja: di Android log `perf frames/s=... update=...ms draws=... px=...` ditulis ke logcat setiap 5 detik (`update` = waktu logika game per frame, sisanya renderer). Argumen tambahan untuk membandingkan pengaturan render: `--perf-deferred`, `--perf-noshadows`, `--perf-novsync`, `--perf-gpuskin` (skinning karakter di GPU), `--perf-scale K` (resolusi render). Di Android kualitas *Rendah* memakai render deferred tanpa bayangan pada resolusi 50%; hasil pengukurannya ada di [Rilis ke Google Play](playstore.md#9-kinerja-dan-perangkat-yang-didukung).
+
 ## Catatan teknis Three.Net
 
 Beberapa hal penting yang ditemukan saat pengembangan:

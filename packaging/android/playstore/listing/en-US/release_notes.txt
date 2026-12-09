@@ -1,0 +1,4 @@
+First Android release!
+• Touch controls: move stick, attack button with auto-aim, roll and molotov
+• 10 levels, 6 family heroes and a boss in every zone
+• Plays offline, no ads

@@ -27,7 +27,8 @@ dotnet run --project tools/AudioGen
 # Rebuild 3D models into src/Bertahan/Assets/Models (headless; or exec the same scripts via Blender MCP)
 blender -b --python blender/build_all.py
 
-# Android: signed AAB (Google Play) + APK into dist/ (upload key from %USERPROFILE%\.bertahan\keystore.properties)
+# Android: signed AAB (Google Play) + APK + Play Store kit (dist/Bertahan-<v>-playstore[.zip]: AAB, listing texts
+# from packaging/android/playstore/listing/<locale>/, graphics, fastlane-supply layout); upload key from %USERPROFILE%\.bertahan\keystore.properties
 powershell -ExecutionPolicy Bypass -File packaging/release-android.ps1
 
 # Release packages into dist/ (self-contained win-x64, linux-x64, osx-x64, osx-arm64)
@@ -71,7 +72,9 @@ Each stage owns its own `Scene`: `OpeningStage` (scripted story shots), `MenuSta
 - Shaders: `Scene.CreateShader(source, ShaderLanguage.Glsl, name)`.
 
 ### Android (`src/Bertahan.Android`)
-Links all of `src/Bertahan` (code, `*.axaml`, `Assets/**` as AndroidAsset); only `Program.cs` is excluded. `MainApplication` unpacks the assets to internal storage (`AppPaths.Root`) before Avalonia starts and installs `AndroidAudio` (SoundPool/MediaPlayer) as `AudioManager.BackendFactory`: **never open ThreeNet's `AudioEngine` on Android**, its native core aborts the process. `AppPaths.Mobile` gates touch controls (`UI/TouchControls`), Vulkan, lower default quality and a 30 fps cap. Marshal methods are off (they broke `Application.OnCreate`); release builds are clean builds. Test on a device: write desktop-style args (e.g. a `--shot` run) to `/sdcard/Android/data/com.subadubinstudios.bertahan/files/args.txt`, launch, `adb pull` the PNG; logs are `adb logcat -s DOTNET`. Synthetic `adb input tap` does not reach Avalonia controls.
+Links all of `src/Bertahan` (code, `*.axaml`, `Assets/**` as AndroidAsset); only `Program.cs` is excluded. `MainApplication` unpacks the assets to internal storage (`AppPaths.Root`) before Avalonia starts and installs `AndroidAudio` (SoundPool/MediaPlayer) as `AudioManager.BackendFactory`: **never open ThreeNet's `AudioEngine` on Android**, its native core aborts the process. `AppPaths.Mobile` gates touch controls (`UI/TouchControls`), Vulkan, lower default quality and a 30 fps cap. Marshal methods are off (they broke `Application.OnCreate`); release builds are clean builds. Test on a device: write desktop-style args (e.g. a `--shot` run) to `/sdcard/Android/data/com.subadubinstudios.bertahan/files/args.txt`, launch, `adb pull` the PNG; logs are `adb logcat -s DOTNET`. Synthetic `adb input tap` does not reach Avalonia controls (it does reach system dialogs, e.g. the HUAWEI install prompt).
+
+Performance: on a Mali-G51 ThreeNet's forward path costs ~6x the deferred one per pixel, so `Graphics.Tuned` renders deferred on mobile and *Rendah* drops shadows at 0.5 render scale (still only ~2-3 fps there; the cost is in ThreeNet's shaders, game update is ~25 ms). Mobile logs `perf frames/s=.. update=..ms` to logcat every 5 s; compare settings with `--perf-deferred/--perf-noshadows/--perf-novsync/--perf-gpuskin/--perf-scale K`. The 1280x720 screen `Viewbox` doesn't clip, so full-screen bars/fades bleed past it on non-16:9 displays (see `OpeningScreen.Bleed`).
 
 ## Asset pipelines (generated — edit the generator, never the output)
 - `blender/`: `btk.py` is the shared toolkit (primitives rigidly bound to bones, armatures, the `Clip` keyframe DSL, `export_glb`, `preview`). The other scripts:

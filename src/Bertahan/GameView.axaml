@@ -5,7 +5,7 @@
   <Grid x:Name="Root" Background="Black">
     <ContentControl x:Name="HudHost" IsHitTestVisible="False" />
     <ContentControl x:Name="TouchHost" />
-    <Viewbox x:Name="ScreenBox" Stretch="Uniform">
+    <Viewbox x:Name="ScreenBox" Stretch="Uniform" ClipToBounds="False">
       <Panel x:Name="ScreenHost" Width="1280" Height="720" />
     </Viewbox>
   </Grid>

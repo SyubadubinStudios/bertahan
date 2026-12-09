@@ -44,13 +44,16 @@ public partial class GameView : UserControl, IShell
     private bool _paused;
     private bool _resultShown;
     private double _fps = 60;
-    private double _fpsLog;
+    private int _perfFrames;
+    private double _perfWork;
+    private readonly System.Diagnostics.Stopwatch _perfWall = System.Diagnostics.Stopwatch.StartNew();
     private long _lastBack;
     private int _shotFrames;
 
     public GameView(string[] args, IGameHost host)
     {
         _host = host;
+        Graphics.ParsePerf(args);
         _shot = ShotOptions.Parse(args);
         Settings = GameSettings.Load();
         if (_shot is not null)
@@ -456,7 +459,7 @@ public partial class GameView : UserControl, IShell
 
     public void ApplySettings()
     {
-        Viewport.RendererOptions = Graphics.Options(Settings.Quality);
+        Viewport.RendererOptions = Graphics.Tuned(Settings.Quality);
         Viewport.RenderScale = Graphics.Scale(Settings.Quality) * (_shot?.RenderScale ?? 1.0);
         _hud.ShowFps = Settings.ShowFps;
         if (_shot is null)
@@ -621,12 +624,17 @@ public partial class GameView : UserControl, IShell
     private void OnFrame(object? sender, FrameEventArgs e)
     {
 
+        long perfStart = System.Diagnostics.Stopwatch.GetTimestamp();
         float dt = Math.Clamp(e.DeltaSeconds, 0.001f, 0.05f);
         _fps = (_fps * 0.95) + (0.05 / Math.Max(e.DeltaSeconds, 0.001));
-        if (AppPaths.Mobile && (_fpsLog += e.DeltaSeconds) > 5)
+        _perfFrames++;
+        if (AppPaths.Mobile && _perfWall.Elapsed.TotalSeconds > 5)
         {
-            _fpsLog = 0;
-            Log($"fps {_fps:0} mode={Mode} mem={GC.GetTotalMemory(false) / 1048576}MB gc={GC.CollectionCount(0)}/{GC.CollectionCount(2)}");
+            double wall = _perfWall.Elapsed.TotalSeconds;
+            Log($"perf frames/s={_perfFrames / wall:0.0} update={_perfWork * 1000 / Math.Max(1, _perfFrames):0.0}ms dt={e.DeltaSeconds * 1000:0}ms gpu={Viewport.Stats.GpuTimeMs:0.0}ms draws={Viewport.Stats.DrawCalls} tris={Viewport.Stats.Triangles} px={Viewport.Bounds.Width:0}x{Viewport.Bounds.Height:0}*{Viewport.RenderScale:0.00} mode={Mode} mem={GC.GetTotalMemory(false) / 1048576}MB gc={GC.CollectionCount(0)}/{GC.CollectionCount(2)}");
+            _perfWall.Restart();
+            _perfFrames = 0;
+            _perfWork = 0;
         }
         Vector2 size = new((float)Math.Max(1, Viewport.Bounds.Width), (float)Math.Max(1, Viewport.Bounds.Height));
 
@@ -695,6 +703,7 @@ public partial class GameView : UserControl, IShell
         _hud.MouseValid = _input.MouseValid && _autopilot is null;
         _hud.Fps = _fps;
         _hud.Refresh();
+        _perfWork += System.Diagnostics.Stopwatch.GetElapsedTime(perfStart).TotalSeconds;
         if (_shot is not null)
         {
             ShotFrame();

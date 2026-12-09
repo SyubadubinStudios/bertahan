@@ -136,7 +136,29 @@ public sealed class AnimatedModel
         }
 
         model.CollectWeapons(holder);
+        if (Core.Graphics.GpuSkinning)
+        {
+            UseGpuSkinning(holder);
+        }
+
         return model;
+    }
+
+    private static void UseGpuSkinning(Node node)
+    {
+        try
+        {
+            node.GpuSkinning = true;
+        }
+        catch (Exception)
+        {
+            // not a skinned mesh
+        }
+
+        foreach (Node child in node.Children)
+        {
+            UseGpuSkinning(child);
+        }
     }
 
     private void CollectWeapons(Node node)

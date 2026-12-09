@@ -1,0 +1,4 @@
+Rilis pertama di Android!
+• Kontrol sentuh: joystick, tombol serang dengan bidikan otomatis, guling, dan molotov
+• 10 level, 6 karakter keluarga, dan bos di tiap zona
+• Bisa dimainkan offline, tanpa iklan

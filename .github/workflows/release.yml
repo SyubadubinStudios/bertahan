@@ -82,6 +82,7 @@ jobs:
           [IO.File]::WriteAllBytes($env:BERTAHAN_KEYSTORE, [Convert]::FromBase64String($env:BERTAHAN_KEYSTORE_BASE64))
           ./packaging/release-android.ps1 -Version ${{ steps.ver.outputs.version }}
           Remove-Item $env:BERTAHAN_KEYSTORE
+          Remove-Item -Recurse -Force dist/Bertahan-*-playstore*   # the Play Store kit is not a release asset
 
       - uses: actions/upload-artifact@v4
         with:

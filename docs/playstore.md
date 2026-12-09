@@ -16,6 +16,21 @@ Hasilnya di `dist/`:
 |---|---|
 | `Bertahan-<versi>-android.aab` | **Diunggah ke Google Play** (Android App Bundle) |
 | `Bertahan-<versi>-android.apk` | Dipasang langsung ke perangkat (`adb install`, atau salin ke HP), juga untuk lampiran GitHub Release |
+| `Bertahan-<versi>-playstore/` dan `.zip` | **Kit publikasi lengkap**: AAB, panduan ini, kebijakan privasi, serta teks listing dan grafis per bahasa (lihat di bawah) |
+
+Isi kit mengikuti susunan metadata *fastlane supply*, jadi bisa dipakai manual (salin-tempel ke Play Console) maupun diunggah otomatis dengan [fastlane](https://docs.fastlane.tools/actions/supply/) (`fastlane supply --aab ... --metadata_path fastlane/metadata/android`):
+
+```
+Bertahan-<versi>-playstore/
+  Bertahan-<versi>-android.aab
+  PANDUAN-PLAYSTORE.md, kebijakan-privasi.md
+  fastlane/metadata/android/
+    id/      title.txt, short_description.txt, full_description.txt, changelogs/<versionCode>.txt
+             images/icon.png, featureGraphic.png, phoneScreenshots/, sevenInchScreenshots/, tenInchScreenshots/
+    en-US/   (sama)
+```
+
+Sumber teksnya ada di `packaging/android/playstore/listing/<bahasa>/` (`title`, `short_description`, `full_description`, `release_notes`). Ubah di sana, bukan di dalam kit.
 
 Paket ditandatangani dengan **upload key** di `%USERPROFILE%\.bertahan\bertahan-upload.jks`; kata sandinya ada di `%USERPROFILE%\.bertahan\keystore.properties`. Keduanya **tidak** ada di repo.
 
@@ -27,14 +42,14 @@ Sidik jari upload key (SHA-256), bila diminta Play Console:
 53:A6:4C:56:DD:F1:F6:1E:05:E8:CE:31:B4:46:06:85:EF:54:3C:17:7E:77:E4:00:34:A6:31:33:44:7F:5C:BC
 ```
 
-Nomor versi diambil dari `src/Bertahan/Version.props` (`BertahanVersion`). `versionCode` dihitung otomatis: 1.1.0 → `10100`, 1.2.3 → `10203`. **Setiap unggahan ke Play wajib punya versionCode lebih besar**, jadi naikkan `BertahanVersion` sebelum membuat rilis berikutnya.
+Nomor versi diambil dari `src/Bertahan/Version.props` (`BertahanVersion`). `versionCode` dihitung otomatis: 1.1.1 → `10101`, 1.2.3 → `10203`. **Setiap unggahan ke Play wajib punya versionCode lebih besar**, jadi naikkan `BertahanVersion` sebelum membuat rilis berikutnya.
 
 ## 2. Data teknis aplikasi
 
 | Kolom | Nilai |
 |---|---|
 | Nama paket (application ID) | `com.subadubinstudios.bertahan` (**permanen**, tidak bisa diganti setelah diunggah) |
-| versionName / versionCode | `1.1.0` / `10100` |
+| versionName / versionCode | `1.1.1` / `10101` |
 | minSdk / targetSdk | 26 (Android 8.0) / 36 (Android 16), sesuai syarat Play 2026 |
 | ABI | `arm64-v8a`, `x86_64` (64-bit saja) |
 | Fitur wajib | Vulkan 1.1, layar sentuh, orientasi landscape |
@@ -46,7 +61,7 @@ Nomor versi diambil dari `src/Bertahan/Version.props` (`BertahanVersion`). `vers
 | Kolom | Isi |
 |---|---|
 | App name | `Bertahan! Zombi Kampung` |
-| Default language | Indonesian – `id-ID` |
+| Default language | Indonesian – `id` |
 | App or game | **Game** |
 | Free or paid | **Free** (gratis) |
 | Declarations | centang kebijakan Developer Program dan US export laws |
@@ -63,7 +78,7 @@ Bertahan! Zombi Kampung
 Lawan zombi folklor Indonesia bersama keluarga dan selamatkan Kampung Damai!
 ```
 
-**Full description** (1915/4000)
+**Full description** (1937/4000)
 ```
 Kampung Damai diserang! Pocong, tuyul, kuntilanak, genderuwo, sampai dukun zombi keluar dari kuburan dan menyerbu desa. Pilih anggota keluargamu dan BERTAHAN!
 
@@ -88,7 +103,7 @@ Kehabisan nyawa? Kamu masih punya 3 kesempatan mengulang level. Lewat dari itu, 
 TANPA IKLAN, TANPA INTERNET
 Bertahan! bisa dimainkan sepenuhnya offline, tanpa iklan, tanpa pembelian dalam aplikasi, dan tidak mengumpulkan data apa pun.
 
-Butuh perangkat dengan dukungan grafis Vulkan (sebagian besar ponsel dan tablet Android 9 ke atas).
+Butuh Android 8 ke atas dengan grafis Vulkan. Disarankan ponsel atau tablet kelas menengah ke atas agar permainan lancar.
 
 Dibuat oleh Ariana Mischa Fadhila dari Subadubin Studios.
 ```
@@ -126,7 +141,7 @@ python packaging/android/make_android_icons.py   # ikon launcher + icon-512.png
 | Website | `https://github.com/SyubadubinStudios/bertahan` |
 | Phone | opsional, boleh dikosongkan |
 
-### Listing bahasa Inggris (opsional, Add translation → English (United States) – en-US)
+### Listing bahasa Inggris (opsional, Add translation → English (United States) – `en-US`)
 
 **App name**
 ```
@@ -138,7 +153,7 @@ Bertahan! Village Zombies
 Fight Indonesian folklore zombies with your family and save Kampung Damai!
 ```
 
-**Full description** (1413/4000)
+**Full description** (1448/4000)
 ```
 Kampung Damai is under attack! Pocong, tuyul, kuntilanak, genderuwo and even a zombie shaman rise from the graveyard and storm the village. Pick a family member and BERTAHAN (hold on)!
 
@@ -157,7 +172,7 @@ FEATURES
 
 No ads, no in-app purchases, no internet needed, and no data collected.
 
-Requires a device with Vulkan graphics (most Android 9+ phones and tablets). The game is in Indonesian.
+Requires Android 8+ with Vulkan graphics; a mid-range or better phone or tablet is recommended for smooth play. The game is in Indonesian.
 
 Made by Ariana Mischa Fadhila of Subadubin Studios.
 ```
@@ -227,17 +242,17 @@ Akun pribadi yang dibuat setelah 13 November 2023 harus menjalankan **closed tes
 ### Saat membuat rilis
 
 - **Play App Signing**: pilih *Use Google-generated key* (bawaan, disarankan).
-- **Release name**: `1.1.0 (10100)`
+- **Release name**: `1.1.1 (10101)`
 - **Countries/regions**: Indonesia (dan negara lain bila diinginkan).
-- **Release notes** (`id-ID`, 204/500):
+- **Release notes** (`id`, 204/500):
 
 ```
-<id-ID>
+<id>
 Rilis pertama di Android!
 • Kontrol sentuh: joystick, tombol serang dengan bidikan otomatis, guling, dan molotov
 • 10 level, 6 karakter keluarga, dan bos di tiap zona
 • Bisa dimainkan offline, tanpa iklan
-</id-ID>
+</id>
 ```
 
 ### Pemeriksaan sebelum kirim
@@ -245,9 +260,31 @@ Rilis pertama di Android!
 - [ ] AAB ditandatangani upload key (bukan debug key; skrip memberi peringatan bila kunci tidak ditemukan)
 - [ ] `BertahanVersion` sudah dinaikkan dari rilis sebelumnya
 - [ ] Pre-launch report Play Console tidak menunjukkan crash
+- [ ] FPS di perangkat penguji layak (lihat bagian 9)
 - [ ] Diuji di perangkat asli: pembuka, menu, satu level penuh, jeda dan lanjut (tombol Kembali), keluar-masuk aplikasi
 
-## 9. Catatan teknis Android
+## 9. Kinerja dan perangkat yang didukung
+
+Game merender 3D penuh (Three.Net di atas Vulkan). Hasil uji di tablet HUAWEI dengan GPU **Mali-G51** (kelas bawah, 2018) pada kualitas *Rendah*:
+
+| Pengaturan | Waktu per frame |
+|---|---|
+| render *forward*, bayangan, resolusi 70% (bawaan desktop) | ± 6 detik |
+| render *deferred*, tanpa bayangan, resolusi 50% (**bawaan Android sejak 1.1.1**) | ± 0,35 detik (± 3 fps) |
+
+Biaya itu hampir seluruhnya di shader per piksel di dalam Three.Net, bukan di logika game (± 25 ms per frame), jadi di GPU kelas bawah seperti Mali-G51 game **belum layak dimainkan**. GPU kelas menengah ke atas (Adreno 6xx/7xx, Mali-G7x, Xclipse, Immortalis) jauh lebih kuat, tetapi belum diuji.
+
+Sebelum rilis *Production*:
+
+1. Jalankan *closed testing* (memang wajib untuk akun pribadi baru) dengan penguji yang memakai beragam HP, dan minta mereka menyalakan **Pilihan > GRAFIK > Tampilkan FPS**.
+2. Periksa **Android vitals** dan *pre-launch report* di Play Console.
+3. Bila ada perangkat yang terlalu lambat, kecualikan lewat **Release > Device catalog** (bisa per model, per SoC, atau per RAM minimum), atau naikkan syarat di manifest.
+
+Peringatan Play Console *"This App Bundle contains native code, and you've not uploaded debug symbols"* boleh diabaikan: pustaka native (.NET, Skia, Three.Net) adalah binari pihak ketiga tanpa simbol debug.
+
+Untuk memprofil di perangkat, argumen `--perf-deferred`, `--perf-noshadows`, `--perf-novsync`, `--perf-gpuskin`, dan `--perf-scale K` bisa ditulis ke `args.txt` (lihat [Panduan pengembangan](pengembangan.md#android)); log `perf frames/s=... update=...ms` muncul di `adb logcat -s DOTNET` setiap 5 detik.
+
+## 10. Catatan teknis Android
 
 - Game memakai renderer Vulkan (wgpu). Manifest mewajibkan Vulkan 1.1, sehingga Play hanya menampilkan game untuk perangkat yang mendukung.
 - Aset game (±50 MB) dibungkus di APK dan disalin ke penyimpanan internal aplikasi saat pertama kali dibuka setelah instal/update (beberapa detik).

@@ -10,6 +10,8 @@ namespace Bertahan.UI;
 /// <summary>Cinema bars, the story captions typed out, fades, lightning and the logo at the end.</summary>
 public sealed class OpeningScreen : Screen
 {
+    private const double Bleed = 600;
+
     private readonly OpeningStage _stage;
     private readonly Action _done;
     private readonly TextBlock _caption;
@@ -25,8 +27,10 @@ public sealed class OpeningScreen : Screen
         _stage = stage;
         _done = done;
         Background = Brushes.Transparent;
-        Children.Add(new Border { Height = 72, Background = Brushes.Black, VerticalAlignment = VerticalAlignment.Top });
-        Children.Add(new Border { Height = 72, Background = Brushes.Black, VerticalAlignment = VerticalAlignment.Bottom });
+        // the screen is a 16:9 design scaled to fit; bars and fades bleed past it so that
+        // taller (16:10 tablet) and wider (20:9 phone) displays are covered as well
+        Children.Add(new Border { Height = 72 + Bleed, Margin = new Thickness(-Bleed, -Bleed, -Bleed, 0), Background = Brushes.Black, VerticalAlignment = VerticalAlignment.Top });
+        Children.Add(new Border { Height = 72 + Bleed, Margin = new Thickness(-Bleed, 0, -Bleed, -Bleed), Background = Brushes.Black, VerticalAlignment = VerticalAlignment.Bottom });
         _caption = Kit.Text("", 24, Kit.InkBrush, FontWeight.Bold);
         _caption.TextAlignment = TextAlignment.Center;
         _captionBox = new Border
@@ -55,9 +59,9 @@ public sealed class OpeningScreen : Screen
             Opacity = 0,
         };
         Children.Add(_logo);
-        _flash = new Border { Background = Brushes.White, Opacity = 0, IsHitTestVisible = false };
+        _flash = new Border { Margin = new Thickness(-Bleed), Background = Brushes.White, Opacity = 0, IsHitTestVisible = false };
         Children.Add(_flash);
-        _fade = new Border { Background = Brushes.Black, Opacity = 1, IsHitTestVisible = false };
+        _fade = new Border { Margin = new Thickness(-Bleed), Background = Brushes.Black, Opacity = 1, IsHitTestVisible = false };
         Children.Add(_fade);
         _press = Kit.Text(SkipHint, 14, Kit.White, FontWeight.Bold);
         _press.HorizontalAlignment = HorizontalAlignment.Right;
